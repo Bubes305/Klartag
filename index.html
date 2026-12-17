@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b45">
+<meta name="description" content="KlarTag – Dein Alltag. Einfacher. Aufgaben, Einkauf und Ausgaben an einem Ort.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>KlarTag – Dein Alltag. Einfacher.</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17283d;--muted:#6b7b90;--line:#e4eaf2;--blue:#245b9e;--blue2:#eaf2ff;--green:#16834a;--red:#bd4545;--shadow:0 8px 26px #1c355012}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body.dark{--bg:#101b29;--card:#19283a;--ink:#edf3fb;--muted:#a8b7c9;--line:#2b3b50;--blue:#8dbbfa;--blue2:#243b58;--shadow:0 8px 26px #0003}
+header{background:#142b45;color:white;padding:22px max(18px,calc((100vw - 760px)/2));padding-bottom:26px}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:23px;letter-spacing:-.4px}.logo{width:44px;height:44px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:25px}
+header p{color:#c8d7e7;margin:5px 0 0}.wrap{max-width:760px;margin:auto;padding:16px 16px 90px}
+.greeting{font-size:23px;font-weight:800;margin:3px 0}.sub{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow)}
+.stat small{display:block;color:var(--muted)}.stat strong{font-size:25px;display:block;margin-top:3px}.stat span{font-size:20px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:18px 0 14px;padding-bottom:3px}.tab{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:10px 13px;border-radius:12px;white-space:nowrap;font-weight:650}.tab.active{background:var(--blue2);color:var(--blue);border-color:transparent}
+h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.grow{flex:1}
+input,select{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:12px;font:inherit;outline:none}
+button{font:inherit;cursor:pointer}.primary{border:0;background:#245b9e;color:white;border-radius:12px;padding:12px 15px;font-weight:700}.secondary{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:9px 11px}
+.item{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.item input[type=checkbox]{width:19px;height:19px;accent-color:#245b9e}.item .name{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;color:var(--muted)}.meta{font-size:12px;color:var(--muted)}.empty{color:var(--muted);padding:16px 0;text-align:center}
+.form{display:flex;gap:8px;margin-bottom:12px}.form input{flex:1}.amount{font-weight:750}.positive{color:var(--green)}.negative{color:var(--red)}
+.hidden{display:none!important}.foot{color:var(--muted);font-size:12px;text-align:center;margin:22px 4px}
+.iconbtn{border:0;background:#ffffff20;color:white;border-radius:11px;padding:9px 11px;font-size:17px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand"><div class="logo">☀️</div><div>KlarTag</div></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Darstellung wechseln">◐</button>
+ </div>
+ <p>Dein Alltag. Einfacher.</p>
+</header>
+<main class="wrap">
+ <div class="greeting" id="greeting">Guten Tag!</div>
+ <p class="sub" id="today"></p>
+ <div class="grid">
+  <div class="stat"><span>☑️</span><small>Offene Aufgaben</small><strong id="taskCount">0</strong></div>
+  <div class="stat"><span>🛒</span><small>Auf Einkaufsliste</small><strong id="shopCount">0</strong></div>
+  <div class="stat"><span>💶</span><small>Ausgaben diesen Monat</small><strong id="expenseTotal">0,00 €</strong></div>
+  <div class="stat"><span>📌</span><small>Erledigte Aufgaben</small><strong id="doneCount">0</strong></div>
+ </div>
+ <nav class="tabs">
+  <button class="tab active" data-tab="tasks">Aufgaben</button>
+  <button class="tab" data-tab="shopping">Einkauf</button>
+  <button class="tab" data-tab="money">Ausgaben</button>
+  <button class="tab" data-tab="notes">Notizen</button>
+ </nav>
+ <section class="panel" id="tasks">
+  <h2>Meine Aufgaben</h2>
+  <form class="form" id="taskForm"><input id="taskInput" placeholder="Was möchtest du erledigen?" required maxlength="120"><button class="primary">+</button></form>
+  <div class="row" style="margin-bottom:12px"><input id="taskDate" type="date" aria-label="Fälligkeitsdatum"><button class="secondary" id="notifyBtn" type="button">Erinnerungen aktivieren</button></div>
+  <div id="taskList"></div>
+ </section>
+ <section class="panel hidden" id="shopping">
+  <h2>Einkaufsliste</h2>
+  <form class="form" id="shopForm"><input id="shopInput" placeholder="Artikel hinzufügen" required maxlength="100"><button class="primary">+</button></form>
+  <div id="shopList"></div>
+  <button class="secondary" id="clearShop" style="margin-top:12px">Abgehakte entfernen</button>
+ </section>
+ <section class="panel hidden" id="money">
+  <h2>Ausgaben erfassen</h2>
+  <form class="form" id="moneyForm"><input id="moneyLabel" placeholder="Wofür?" required maxlength="80"><input id="moneyAmount" type="number" min="0.01" step="0.01" placeholder="€" required style="max-width:105px"><button class="primary">+</button></form>
+  <div id="moneyList"></div>
+ </section>
+ <section class="panel hidden" id="notes">
+  <h2>Meine Notizen</h2>
+  <form class="form" id="noteForm"><input id="noteInput" placeholder="Notiz schreiben ..." required maxlength="500"><button class="primary">+</button></form>
+  <div id="noteList"></div>
+ </section>
+ <p class="foot">KlarTag speichert deine Daten zunächst nur auf diesem Gerät. Erstelle regelmäßig eine Sicherung deiner wichtigen Informationen.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('klartag_'+k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem('klartag_'+k,JSON.stringify(v));
+let tasks=load('tasks'), shopping=load('shopping'), expenses=load('expenses'), notes=load('notes');
+const money=n=>Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const dateText=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+$('today').textContent=dateText;
+const hour=new Date().getHours();$('greeting').textContent=hour<11?'Guten Morgen!':hour<18?'Guten Tag!':'Guten Abend!';
+function render(){
+ $('taskCount').textContent=tasks.filter(x=>!x.done).length;
+ $('doneCount').textContent=tasks.filter(x=>x.done).length;
+ $('shopCount').textContent=shopping.filter(x=>!x.done).length;
+ const month=new Date().toISOString().slice(0,7);
+ $('expenseTotal').textContent=money(expenses.filter(x=>x.date.startsWith(month)).reduce((a,x)=>a+x.amount,0));
+ $('taskList').innerHTML=tasks.length?tasks.map(x=>`<div class="item"><input type="checkbox" data-task="${x.id}" ${x.done?'checked':''}><div class="name ${x.done?'done':''}">${esc(x.text)}${x.date?`<div class="meta">Fällig: ${new Date(x.date+'T12:00:00').toLocaleDateString('de-DE')}</div>`:''}</div><button class="secondary" data-del-task="${x.id}">✕</button></div>`).join():'<div class="empty">Noch keine Aufgaben. Füge deine erste hinzu.</div>';
+ $('shopList').innerHTML=shopping.length?shopping.map(x=>`<div class="item"><input type="checkbox" data-shop="${x.id}" ${x.done?'checked':''}><div class="name ${x.done?'done':''}">${esc(x.text)}</div><button class="secondary" data-del-shop="${x.id}">✕</button></div>`).join():'<div class="empty">Deine Einkaufsliste ist noch leer.</div>';
+ $('moneyList').innerHTML=expenses.length?[...expenses].reverse().map(x=>`<div class="item"><div class="name">${esc(x.label)}<div class="meta">${new Date(x.date+'T12:00:00').toLocaleDateString('de-DE')}</div></div><div class="amount negative">${money(x.amount)}</div><button class="secondary" data-del-money="${x.id}">✕</button></div>`).join():'<div class="empty">Noch keine Ausgaben erfasst.</div>';
+ $('noteList').innerHTML=notes.length?[...notes].reverse().map(x=>`<div class="item"><div class="name">${esc(x.text)}</div><button class="secondary" data-del-note="${x.id}">✕</button></div>`).join():'<div class="empty">Hier kannst du kurze Notizen sammeln.</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();tasks.push({id:id(),text:$('taskInput').value.trim(),date:$('taskDate').value,done:false});$('taskInput').value='';save('tasks',tasks);render()});
+$('shopForm').addEventListener('submit',e=>{e.preventDefault();shopping.push({id:id(),text:$('shopInput').value.trim(),done:false});$('shopInput').value='';save('shopping',shopping);render()});
+$('moneyForm').addEventListener('submit',e=>{e.preventDefault();expenses.push({id:id(),label:$('moneyLabel').value.trim(),amount:Number($('moneyAmount').value),date:new Date().toISOString().slice(0,10)});$('moneyLabel').value='';$('moneyAmount').value='';save('expenses',expenses);render()});
+$('noteForm').addEventListener('submit',e=>{e.preventDefault();notes.push({id:id(),text:$('noteInput').value.trim()});$('noteInput').value='';save('notes',notes);render()});
+document.addEventListener('change',e=>{if(e.target.dataset.task){tasks=tasks.map(x=>x.id===e.target.dataset.task?{...x,done:e.target.checked}:x);save('tasks',tasks);render()}if(e.target.dataset.shop){shopping=shopping.map(x=>x.id===e.target.dataset.shop?{...x,done:e.target.checked}:x);save('shopping',shopping);render()}});
+document.addEventListener('click',e=>{let d=e.target.dataset;if(d.delTask){tasks=tasks.filter(x=>x.id!==d.delTask);save('tasks',tasks);render()}if(d.delShop){shopping=shopping.filter(x=>x.id!==d.delShop);save('shopping',shopping);render()}if(d.delMoney){expenses=expenses.filter(x=>x.id!==d.delMoney);save('expenses',expenses);render()}if(d.delNote){notes=notes.filter(x=>x.id!==d.delNote);save('notes',notes);render()}});
+$('clearShop').onclick=()=>{shopping=shopping.filter(x=>!x.done);save('shopping',shopping);render()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['tasks','shopping','money','notes'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab))});
+$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('klartag_dark',document.body.classList.contains('dark')?'1':'0')};
+if(localStorage.getItem('klartag_dark')==='1')document.body.classList.add('dark');
+$('notifyBtn').onclick=async()=>{if(!('Notification'in window)){alert('Benachrichtigungen werden von diesem Browser nicht unterstützt.');return}const p=await Notification.requestPermission();alert(p==='granted'?'Benachrichtigungen sind freigegeben. Hinweis: Erinnerungen benötigen für zuverlässige Zustellung im Hintergrund noch eine native Android- bzw. Push-Implementierung.':'Keine Berechtigung erteilt.')};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>

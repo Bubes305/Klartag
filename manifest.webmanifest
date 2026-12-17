@@ -1,0 +1,12 @@
+{
+  "name": "KlarTag – Dein Alltag. Einfacher.",
+  "short_name": "KlarTag",
+  "description": "Aufgaben, Einkauf, Ausgaben und Notizen an einem Ort.",
+  "lang": "de-DE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#142b45",
+  "icons": []
+}

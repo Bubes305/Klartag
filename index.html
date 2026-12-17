@@ -47,6 +47,7 @@ button{font:inherit;cursor:pointer}.primary{border:0;background:#245b9e;color:wh
  </div>
  <nav class="tabs">
   <button class="tab active" data-tab="tasks">Aufgaben</button>
+  <button class="tab" data-tab="calendar">Kalender</button>
   <button class="tab" data-tab="shopping">Einkauf</button>
   <button class="tab" data-tab="money">Ausgaben</button>
   <button class="tab" data-tab="notes">Notizen</button>
@@ -56,7 +57,20 @@ button{font:inherit;cursor:pointer}.primary{border:0;background:#245b9e;color:wh
   <form class="form" id="taskForm"><input id="taskInput" placeholder="Was möchtest du erledigen?" required maxlength="120"><button class="primary">+</button></form>
   <div class="row" style="margin-bottom:12px"><input id="taskDate" type="date" aria-label="Fälligkeitsdatum"><button class="secondary" id="notifyBtn" type="button">Erinnerungen aktivieren</button></div>
   <div id="taskList"></div>
- </section>
+  <section class="panel hidden" id="calendar">
+  <h2>Mein Kalender</h2>
+  <form class="form" id="eventForm">
+    <input id="eventTitle" placeholder="Termin oder Geburtstag" required>
+    <input id="eventDate" type="date" required>
+    <input id="eventTime" type="time">
+    <select id="eventType">
+      <option value="Termin">Termin</option>
+      <option value="Geburtstag">Geburtstag</option>
+    </select>
+    <button class="primary">Speichern</button>
+  </form>
+  <div id="eventList"></div>
+</section>
  <section class="panel hidden" id="shopping">
   <h2>Einkaufsliste</h2>
   <form class="form" id="shopForm"><input id="shopInput" placeholder="Artikel hinzufügen" required maxlength="100"><button class="primary">+</button></form>
@@ -80,13 +94,14 @@ const $=id=>document.getElementById(id);
 const load=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('klartag_'+k))??d}catch{return d}};
 const save=(k,v)=>localStorage.setItem('klartag_'+k,JSON.stringify(v));
 let tasks=load('tasks'), shopping=load('shopping'), expenses=load('expenses'), notes=load('notes');
+ let events=load('events');
 const money=n=>Number(n).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const dateText=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 $('today').textContent=dateText;
 const hour=new Date().getHours();$('greeting').textContent=hour<11?'Guten Morgen!':hour<18?'Guten Tag!':'Guten Abend!';
 function render(){
  $('taskCount').textContent=tasks.filter(x=>!x.done).length;
- $('doneCount').textContent=tasks.filter(x=>x.done).length;
+ $('doneCount').textC7ontent=tasks.filter(x=>x.done).length;
  $('shopCount').textContent=shopping.filter(x=>!x.done).length;
  const month=new Date().toISOString().slice(0,7);
  $('expenseTotal').textContent=money(expenses.filter(x=>x.date.startsWith(month)).reduce((a,x)=>a+x.amount,0));
@@ -94,7 +109,8 @@ function render(){
  $('shopList').innerHTML=shopping.length?shopping.map(x=>`<div class="item"><input type="checkbox" data-shop="${x.id}" ${x.done?'checked':''}><div class="name ${x.done?'done':''}">${esc(x.text)}</div><button class="secondary" data-del-shop="${x.id}">✕</button></div>`).join():'<div class="empty">Deine Einkaufsliste ist noch leer.</div>';
  $('moneyList').innerHTML=expenses.length?[...expenses].reverse().map(x=>`<div class="item"><div class="name">${esc(x.label)}<div class="meta">${new Date(x.date+'T12:00:00').toLocaleDateString('de-DE')}</div></div><div class="amount negative">${money(x.amount)}</div><button class="secondary" data-del-money="${x.id}">✕</button></div>`).join():'<div class="empty">Noch keine Ausgaben erfasst.</div>';
  $('noteList').innerHTML=notes.length?[...notes].reverse().map(x=>`<div class="item"><div class="name">${esc(x.text)}</div><button class="secondary" data-del-note="${x.id}">✕</button></div>`).join():'<div class="empty">Hier kannst du kurze Notizen sammeln.</div>';
-}
+
+$('eventList').innerHTML=events.map(x=>`<div class="item"><div class="name">${esc(x.title)}<div class="meta">${x.type} · ${x.date} ${x.time||''}</div></div></div>`).join('');}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 $('taskForm').addEventListener('submit',e=>{e.preventDefault();tasks.push({id:id(),text:$('taskInput').value.trim(),date:$('taskDate').value,done:false});$('taskInput').value='';save('tasks',tasks);render()});
